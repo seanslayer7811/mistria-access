@@ -1,0 +1,116 @@
+# Edits to the game's own scripts. Each block finds exact text in a file from
+# the original assets.zip and replaces it. The patcher stops if any find text
+# is missing or appears more than once, so a game update can't be patched blindly.
+#
+# Format:
+#   @@file <path inside assets.zip>
+#   @@find
+#   ...lines...
+#   @@replace
+#   ...lines...
+#   @@end
+
+@@file assets/gml/scripts/UI/Anchor/Anchor.gml
+@@find
+    function hover_node(node, play_sound=false) {
+        self.release_hovered_node();
+        self.current_hovered_node = node;
+        node.in_hover = true;
+@@replace
+    function hover_node(node, play_sound=false) {
+        self.release_hovered_node();
+        self.current_hovered_node = node;
+        node.in_hover = true;
+        access_on_hover(node);
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Anchor.gml
+@@find
+    function on_begin_step() {
+        if DEBUG_TOOLS {
+            var span = profile_span_start("Anchor::on_begin_step");
+        }
+@@replace
+    function on_begin_step() {
+        if DEBUG_TOOLS {
+            var span = profile_span_start("Anchor::on_begin_step");
+        }
+        access_step();
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Anchor.gml
+@@find
+        var menu = spawn(menu_id, arg1, arg2, arg3, arg4, arg5, arg6);
+        self.open_menus.push(menu);
+        return menu;
+@@replace
+        var menu = spawn(menu_id, arg1, arg2, arg3, arg4, arg5, arg6);
+        self.open_menus.push(menu);
+        access_on_menu_spawn(menu_id, menu);
+        return menu;
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Node.gml
+@@find
+        var break_positions = HashSetFromArray(line_break_positions(plain_text));
+@@replace
+        access_on_typewriter(self, plain_text);
+        var break_positions = HashSetFromArray(line_break_positions(plain_text));
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Menus/ItemToastsMenu.gml
+@@find
+        var live_item = is_struct(item) ? item : new LiveItem(item);
+        var name_text = live_item.get_display_name();
+@@replace
+        var live_item = is_struct(item) ? item : new LiveItem(item);
+        var name_text = live_item.get_display_name();
+        access_notify("+" + string(count) + " " + name_text);
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Menus/InfoToastsMenu.gml
+@@find
+        var local = local_get(message);
+@@replace
+        var local = local_get(message);
+        access_notify(local);
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Menus/DingalingMenu.gml
+@@find
+        var number_node = ANCHOR.text(self.canvas);
+@@replace
+        access_on_dingaling(data, get_level(data));
+        var number_node = ANCHOR.text(self.canvas);
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Menus/InventoryMenu.gml
+@@find
+                .board_set("index", i)
+                .set_think_callback(function(slot_index, inventory_slot) {
+@@replace
+                .board_set("index", i)
+                .board_set("access_slot", inventory_slot)
+                .board_set("access_inventory_menu", self)
+                .set_think_callback(function(slot_index, inventory_slot) {
+@@end
+
+@@file assets/gml/scripts/Player/FishingHub.gml
+@@find
+    function notify(kind, value) {
+        var names = fish_subs.keys();
+@@replace
+    function notify(kind, value) {
+        access_on_fishing(kind, value);
+        var names = fish_subs.keys();
+@@end
+
+@@file assets/gml/scripts/UI/Anchor/Menus/PopupMenu.gml
+@@find
+        self.spawned = true;
+        self.canvas.enable();
+@@replace
+        self.spawned = true;
+        self.canvas.enable();
+        access_on_popup(self);
+@@end
